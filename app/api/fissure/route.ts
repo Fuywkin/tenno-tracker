@@ -1,3 +1,5 @@
+export const runtime = "nodejs";
+
 import { NextResponse } from "next/server";
 import "reflect-metadata";
 import WorldState, { fetchProxy as fetch } from "warframe-worldstate-parser";
