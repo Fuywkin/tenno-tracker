@@ -1,32 +1,22 @@
 import { NextResponse } from "next/server";
 import "reflect-metadata";
-import WorldState from "warframe-worldstate-parser";
+import WorldState, { fetchProxy } from "warframe-worldstate-parser";
 import dayjs from "dayjs";
 import { RelicTier, HöllvaniaCalendar, MissionType } from "@/app/types";
 
 // https://api.warframestat.us/pc
+// https://api.warframe.com/cdn/worldState.php
 
 export async function GET() {
   try {
-    const response = await globalThis.fetch(
+    const response = await fetchProxy(
       "https://api.warframe.com/cdn/worldState.php",
       {
-        cache: "no-store",
-        headers: {
-          Accept: "application/json",
-        },
+        contentType: "text/html",
       },
     );
 
-    console.log("[Fissure] HTTP status:", response.status);
-
-    if (!response.ok) {
-      throw new Error(`Warframe API returned HTTP ${response.status}`);
-    }
-
     const ws = await response.text();
-
-    console.log("[Fissure] Response length:", ws.length);
 
     if (!ws.trim()) {
       throw new Error("Warframe API returned an empty response");
