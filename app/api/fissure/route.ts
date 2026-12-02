@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import "reflect-metadata";
 import WorldState, { fetchProxy } from "warframe-worldstate-parser";
 import dayjs from "dayjs";
@@ -8,6 +8,8 @@ import { RelicTier, HöllvaniaCalendar, MissionType } from "@/app/types";
 // https://api.warframe.com/cdn/worldState.php
 
 export async function GET() {
+  await connection()
+
   try {
     const response = await fetchProxy(
       "https://api.warframe.com/cdn/worldState.php",
