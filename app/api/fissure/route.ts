@@ -8,16 +8,23 @@ import { RelicTier, HöllvaniaCalendar, MissionType } from "@/app/types";
 
 export async function GET() {
   try {
-    const ws = await fetch("https://api.warframe.com/cdn/worldState.php", {
-      contentType: "text/html",
-    })
-      .then((res) => res.text())
-      .catch((err) => {
-        return NextResponse.json(
-          { message: "Error fetching raw data", err },
-          { status: 500 },
-        );
-      });
+    const response = await fetch(
+      "https://api.warframe.com/cdn/worldState.php",
+      {
+        contentType: "text/html",
+      },
+    );
+
+    const ws = await response.text();
+
+    console.log("[Fissure] Raw response:", {
+      length: ws.length,
+      preview: ws.slice(0, 200),
+    });
+
+    if (!ws.trim()) {
+      throw new Error("Warframe API returned an empty response");
+    }
 
     const parsed = await WorldState.build(ws, {
       locale: "en",
