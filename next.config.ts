@@ -1,9 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: [
+    "warframe-worldstate-parser",
+    "warframe-worldstate-data",
+  ],
   /* config options here */
-  // cacheComponents: true,
-  // partialPrefetching: true,
+  cacheComponents: true,
+  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
@@ -12,10 +16,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  serverExternalPackages: [
-    "warframe-worldstate-parser",
-    "warframe-worldstate-data",
-  ],
 };
 
 export default nextConfig;
