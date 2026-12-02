@@ -76,10 +76,30 @@ export async function GET() {
       },
       { status: 200 },
     );
-  } catch (error) {
-    console.error("Error fetching or parsing data:", error);
-    return NextResponse.json(
-      { message: "Error fetching or parsing data", error },
+  } catch (error: unknown) {
+    const details =
+      error instanceof Error
+        ? {
+            name: error.name,
+            message: error.message,
+            stack: error.stack,
+            cause: error.cause,
+          }
+        : error;
+
+    console.error("[API /fissure] Error:", details);
+
+    return Response.json(
+      {
+        message: "Error fetching or parsing data",
+        error:
+          error instanceof Error
+            ? {
+                name: error.name,
+                message: error.message,
+              }
+            : String(error),
+      },
       { status: 500 },
     );
   }
