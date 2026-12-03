@@ -26,10 +26,26 @@ export async function GET() {
     );
 
     if (!response.ok) {
+      const errorDetails = {
+        name: "WorldStateFetchError",
+        message: `Failed to fetch Warframe WorldState`,
+        status: response.status,
+        statusText: response.statusText,
+        url: response.url,
+        timestamp: new Date().toISOString(),
+      };
+
+      console.error("[API /data]", errorDetails);
+
       return NextResponse.json(
         {
-          message: response.statusText,
-          statusNumber: response.status,
+          success: false,
+          error: {
+            code: "WORLDSTATE_FETCH_FAILED",
+            message: errorDetails.message,
+            status: response.status,
+            statusText: response.statusText,
+          },
         },
         { status: response.status },
       );
@@ -109,7 +125,7 @@ export async function GET() {
           }
         : error;
 
-    console.error("[API /fissure] Error:", details);
+    console.error("[API /data] Error:", details);
 
     return Response.json(
       {
