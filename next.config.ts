@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: [
     "warframe-worldstate-parser",
-    "warframe-worldstate-data",
   ],
   /* config options here */
   cacheComponents: true,

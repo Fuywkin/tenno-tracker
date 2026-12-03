@@ -1,34 +1,51 @@
-import { NextResponse, connection } from "next/server";
-import "reflect-metadata";
-import WorldState, { fetchProxy } from "warframe-worldstate-parser";
+import {
+  HöllvaniaCalendarRewardType,
+  MissionType,
+  RelicTier,
+} from "@/app/types";
 import dayjs from "dayjs";
-import { RelicTier, HöllvaniaCalendar, MissionType } from "@/app/types";
+import { connection, NextResponse } from "next/server";
+import "reflect-metadata";
+import { WorldState } from "warframe-worldstate-parser";
 
 // https://api.warframestat.us/pc
 // https://api.warframe.com/cdn/worldState.php
 
 export async function GET() {
-  await connection()
+  await connection();
 
   try {
-    const response = await fetchProxy(
+    const response = await globalThis.fetch(
       "https://api.warframe.com/cdn/worldState.php",
       {
-        contentType: "text/html",
+        cache: "no-store",
+        headers: {
+          Accept: "application/json",
+        },
       },
     );
 
-    const ws = await response.text();
-
-    if (!ws.trim()) {
-      throw new Error("Warframe API returned an empty response");
+    if (!response.ok) {
+      return NextResponse.json(
+        {
+          message: response.statusText,
+          statusNumber: response.status,
+        },
+        { status: response.status },
+      );
     }
 
-    const parsed = await WorldState.build(ws, {
+    const raw = await response.text();
+
+    if (!raw.trim()) {
+      throw new Error("Warframe WorldState API returned an empty response");
+    }
+
+    const data = await WorldState.build(raw, {
       locale: "en",
     });
 
-    const fissure = parsed.fissures.filter(
+    const fissure = data.fissures.filter(
       (f) =>
         (f.tier === RelicTier.Lith ||
           f.tier === RelicTier.Meso ||
@@ -42,13 +59,13 @@ export async function GET() {
           f.missionTypeKey === MissionType.Defense ||
           f.missionTypeKey === MissionType["Void Cascade"]) &&
         !f.isStorm &&
-        !f.expired,
+        dayjs().isBefore(dayjs(f.expiry)),
     );
 
     const calendar = () => {
-      return parsed.calendar.days.flatMap((day) => {
+      return data.calendar.days.flatMap((day) => {
         const rewards = day.events.filter(
-          (event) => event.type === HöllvaniaCalendar["Big Prize!"],
+          (event) => event.type === HöllvaniaCalendarRewardType["Big Prize!"],
         );
 
         if (rewards.length === 0) return [];
@@ -74,10 +91,10 @@ export async function GET() {
 
     return NextResponse.json(
       {
-        message: "Fissures fetched",
+        message: "Data fetched",
         fissures: filtered,
         calendar: calendar(),
-        cetus: parsed.cetusCycle,
+        cetus: data.cetusCycle,
       },
       { status: 200 },
     );

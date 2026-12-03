@@ -211,7 +211,7 @@ const Home = () => {
             <CollapsibleContent className="pt-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                 {[...(data?.fissures ?? [])]
-                  .sort((a, b) => Number(b.steelPath) - Number(a.steelPath))
+                  .sort((a, b) => Number(b.isHard) - Number(a.isHard))
                   .map((f) => {
                     const missionTime = getMissionTime(f.start, f.end, now);
 
@@ -223,11 +223,9 @@ const Home = () => {
                         <CardHeader className="space-y-3 pb-3">
                           <div className="flex items-center justify-between gap-2">
                             <Badge
-                              variant={
-                                f.steelPath ? "destructive" : "secondary"
-                              }
+                              variant={f.isHard ? "destructive" : "secondary"}
                             >
-                              {f.steelPath ? "Steel Path" : "Normal"}
+                              {f.isHard ? "Steel Path" : "Normal"}
                             </Badge>
                             <span className="truncate text-xs text-muted-foreground">
                               {f.planet}
@@ -235,12 +233,13 @@ const Home = () => {
                           </div>
                           <div className="space-y-1">
                             <CardTitle className="truncate text-base">
-                              {f.mission}
+                              {f.missionType || f.missionTypeKey}
                             </CardTitle>
                             <CardDescription>
-                              {typeof f.relic === "number"
+                              {/* {typeof f.relic === "number"
                                 ? `Tier ${f.relic}`
-                                : f.relic}
+                                : f.relic} */}
+                              {f.tier || f.tierNum}
                             </CardDescription>
                           </div>
                         </CardHeader>
