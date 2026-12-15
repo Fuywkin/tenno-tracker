@@ -65,22 +65,34 @@ export async function GET() {
       locale: "en",
     });
 
-    const fissure = data.fissures.filter(
-      (f) =>
-        (f.tier === RelicTier.Lith ||
-          f.tier === RelicTier.Meso ||
-          f.tier === RelicTier.Neo ||
-          f.tier === RelicTier.Axi ||
-          f.tier === RelicTier.Omnia) &&
-        (f.missionType === MissionType.Survival ||
-          f.missionType === MissionType.Defense ||
-          f.missionType === MissionType["Void Cascade"] ||
-          f.missionTypeKey === MissionType.Survival ||
-          f.missionTypeKey === MissionType.Defense ||
-          f.missionTypeKey === MissionType["Void Cascade"]) &&
-        !f.isStorm &&
-        dayjs().isBefore(dayjs(f.expiry)),
-    );
+    const fissure = () => {
+      return data.fissures
+        .filter(
+          (f) =>
+            (f.tier === RelicTier.Lith ||
+              f.tier === RelicTier.Meso ||
+              f.tier === RelicTier.Neo ||
+              f.tier === RelicTier.Axi ||
+              f.tier === RelicTier.Omnia) &&
+            (f.missionType === MissionType.Survival ||
+              f.missionType === MissionType.Defense ||
+              f.missionType === MissionType["Void Cascade"] ||
+              f.missionTypeKey === MissionType.Survival ||
+              f.missionTypeKey === MissionType.Defense ||
+              f.missionTypeKey === MissionType["Void Cascade"]) &&
+            !f.isStorm &&
+            dayjs().isBefore(dayjs(f.expiry)),
+        )
+        .map((f) => ({
+          id: f.id,
+          mission: f.missionType || f.missionTypeKey,
+          relic: f.tier || f.tierNum,
+          steelPath: f.isHard,
+          planet: f.node || f.nodeKey,
+          start: dayjs(f.activation).format("YYYY-MM-DD HH:mm"),
+          end: dayjs(f.expiry).format("YYYY-MM-DD HH:mm"),
+        }));
+    };
 
     const calendar = () => {
       return data.calendar.days.flatMap((day) => {
@@ -99,21 +111,19 @@ export async function GET() {
       });
     };
 
-    const filtered = fissure.map((f) => ({
-      id: f.id,
-      mission: f.missionType || f.missionTypeKey,
-      relic: f.tier || f.tierNum,
-      steelPath: f.isHard,
-      planet: f.node || f.nodeKey,
-      start: dayjs(f.activation).format("YYYY-MM-DD HH:mm"),
-      end: dayjs(f.expiry).format("YYYY-MM-DD HH:mm"),
-    }));
+    const duviri = () => {
+      return data.duviriCycle.choices.map((c) => ({
+        category: c.category,
+        choise: c.choices,
+      }));
+    };
 
     return NextResponse.json(
       {
         message: "Data fetched",
-        fissures: filtered,
+        fissures: fissure(),
         calendar: calendar(),
+        duviri: duviri(),
         cetus: data.cetusCycle,
       },
       { status: 200 },

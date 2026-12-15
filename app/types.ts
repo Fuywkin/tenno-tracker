@@ -21,18 +21,9 @@ export enum HöllvaniaCalendarRewardType {
 
 export type Fissure = {
   id: string;
-  activation: string;
-  expiry: string;
-  node: string;
-  nodeKey: string;
-  enemy: string;
-  enemyKey: string;
-  missionType: string;
-  missionTypeKey: string;
-  tier: string;
-  tierNum: number;
-  isStorm: boolean;
-  isHard: boolean;
+  mission: string;
+  relic: string | number;
+  steelPath: boolean;
   planet: string;
   start: string;
   end: string;
@@ -45,6 +36,11 @@ export type HöllvaniaCalendar = {
     reward: string;
     uniqueName: string;
   }[];
+};
+
+export type DuviriCycle = {
+  category: "normal" | "hard";
+  choise: string[];
 };
 
 export type CetusCycle = {

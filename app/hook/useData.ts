@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { CetusCycle, Fissure, HöllvaniaCalendar } from "../types";
+import { CetusCycle, DuviriCycle, Fissure, HöllvaniaCalendar } from "../types";
 
 type ApiResponse = {
   message: string;
   fissures: Fissure[];
   calendar: HöllvaniaCalendar[];
+  duviri: DuviriCycle[];
   cetus: CetusCycle;
 };
 
