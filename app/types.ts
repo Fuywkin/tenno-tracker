@@ -43,6 +43,29 @@ export type DuviriCycle = {
   choise: string[];
 };
 
+export type TeshinReward = {
+  reward: {
+    name: string;
+    cost: number;
+  };
+  activation: string;
+  expiry: string;
+  remaining: string;
+};
+
+export type ClanRewards = {
+  bonusPlanet: string;
+  activation: string;
+  expiry: string;
+  rewards: {
+    amount: number;
+    name: string;
+    desc: string;
+    icon?: string;
+    uniqueName: string;
+  }[];
+};
+
 export type CetusCycle = {
   id: string;
   activation: string;

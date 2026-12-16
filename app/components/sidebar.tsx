@@ -10,7 +10,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { Gift, Orbit } from "lucide-react";
+import { Gift, Orbit, PanelsTopLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -19,6 +19,11 @@ const data = {
     {
       title: "Navigation",
       items: [
+        {
+          title: "Overview",
+          url: "/",
+          icon: PanelsTopLeft,
+        },
         {
           title: "Active Fissures",
           url: "/fissures",

@@ -47,3 +47,15 @@ export function getMissionTime(start: string, end: string, now: number) {
     expired: true,
   };
 }
+
+export const getRemainingTime = (expiry: string, now: number | null) => {
+  if (now === null) return "--";
+
+  const expiryTime = dayjs(expiry).valueOf();
+
+  if (!Number.isFinite(expiryTime)) return "--";
+
+  if (now >= expiryTime) return "Expired";
+
+  return formatDuration(expiryTime - now);
+};

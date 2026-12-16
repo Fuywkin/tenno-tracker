@@ -7,9 +7,55 @@ import dayjs from "dayjs";
 import { connection, NextResponse } from "next/server";
 import "reflect-metadata";
 import { WorldState } from "warframe-worldstate-parser";
+import warframePublicExport from "warframe-public-export-plus";
 
 // https://api.warframestat.us/pc
 // https://api.warframe.com/cdn/worldState.php
+
+type Language = "en" | "tr";
+
+const getReward = (rewardPath: string, language: Language = "en") => {
+  const uniqueName = rewardPath.replace("/Lotus/StoreItems", "/Lotus");
+
+  const exports = [
+    warframePublicExport.ExportResources,
+    warframePublicExport.ExportBoosterPacks,
+    warframePublicExport.ExportBoosters,
+    warframePublicExport.ExportGear,
+    warframePublicExport.ExportWeapons,
+    warframePublicExport.ExportWarframes,
+    warframePublicExport.ExportSentinels,
+    warframePublicExport.ExportRecipes,
+    warframePublicExport.ExportUpgrades,
+    warframePublicExport.ExportArcanes,
+  ];
+
+  const dict =
+    language === "tr"
+      ? warframePublicExport.dict_tr
+      : warframePublicExport.dict_en;
+
+  for (const exportData of exports) {
+    const item = exportData[uniqueName];
+
+    if (!item) continue;
+
+    const nameKey = "name" in item ? item.name : "";
+    const descKey = "description" in item ? item.description : "";
+
+    return {
+      name: dict[nameKey] ?? nameKey,
+      desc: dict[descKey as string] ?? descKey,
+      icon: "icon" in item ? item.icon : undefined,
+    };
+  }
+
+  return {
+    name: uniqueName.split("/").pop() ?? uniqueName,
+    desc: uniqueName,
+    icon: undefined,
+  };
+};
 
 export async function GET() {
   await connection();
@@ -118,12 +164,48 @@ export async function GET() {
       }));
     };
 
+    const teshinReward = () => {
+      return {
+        reward: data.steelPath.currentReward,
+        activation: data.steelPath.activation,
+        expiry: data.steelPath.expiry,
+        remaining: data.steelPath.remaining,
+      };
+    };
+
+    const clanRewards = () => {
+      const initiative = data.clanWeeklyInitiative;
+
+      if (!initiative) return null;
+
+      return {
+        bonusPlanet: initiative.bonusRegion,
+        activation: initiative.activation,
+        expiry: initiative.expiry,
+        rewards: initiative.rewwards.map((r) => {
+          const reward = getReward((r as { Reward: string }).Reward, "en");
+
+          return {
+            amount: (r as { ItemCount: number }).ItemCount,
+            name: reward.name,
+            desc: reward.desc,
+            icon: reward.icon,
+            uniqueName: (r as { Reward: string }).Reward,
+          };
+        }),
+      };
+    };
+
+    // (r as { Reward: string }).Reward
+
     return NextResponse.json(
       {
         message: "Data fetched",
         fissures: fissure(),
         calendar: calendar(),
         duviri: duviri(),
+        teshin: teshinReward(),
+        clan: clanRewards(),
         cetus: data.cetusCycle,
       },
       { status: 200 },
