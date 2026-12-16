@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import warframePublicExport from "warframe-public-export-plus";
 
 dayjs.extend(relativeTime);
 
@@ -58,4 +59,48 @@ export const getRemainingTime = (expiry: string, now: number | null) => {
   if (now >= expiryTime) return "Expired";
 
   return formatDuration(expiryTime - now);
+};
+
+type Language = "en" | "tr";
+export const getItemInfo = (rewardPath: string, language: Language = "en") => {
+  const uniqueName = rewardPath.replace("/Lotus/StoreItems", "/Lotus");
+
+  const exports = [
+    warframePublicExport.ExportResources,
+    warframePublicExport.ExportBoosterPacks,
+    warframePublicExport.ExportBoosters,
+    warframePublicExport.ExportGear,
+    warframePublicExport.ExportWeapons,
+    warframePublicExport.ExportWarframes,
+    warframePublicExport.ExportSentinels,
+    warframePublicExport.ExportRecipes,
+    warframePublicExport.ExportUpgrades,
+    warframePublicExport.ExportArcanes,
+  ];
+
+  const dict =
+    language === "tr"
+      ? warframePublicExport.dict_tr
+      : warframePublicExport.dict_en;
+
+  for (const exportData of exports) {
+    const item = exportData[uniqueName];
+
+    if (!item) continue;
+
+    const nameKey = "name" in item ? item.name : "";
+    const descKey = "description" in item ? item.description : "";
+
+    return {
+      name: dict[nameKey] ?? nameKey,
+      desc: dict[descKey as string] ?? descKey,
+      icon: "icon" in item ? item.icon : undefined,
+    };
+  }
+
+  return {
+    name: uniqueName.split("/").pop() ?? uniqueName,
+    desc: uniqueName,
+    icon: undefined,
+  };
 };

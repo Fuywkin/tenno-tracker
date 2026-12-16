@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: [
-    "warframe-worldstate-parser",
-  ],
+  serverExternalPackages: ["warframe-worldstate-parser"],
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,

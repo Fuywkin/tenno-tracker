@@ -1,9 +1,11 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useData } from "../hook/useData";
+import { useData } from "../provider/data-provider";
 import { formatDuration, getMissionTime } from "../util/common";
-import { Skeleton } from "@/components/ui/skeleton";
 
 const Header = () => {
   const { data, isFetching } = useData();
@@ -26,7 +28,11 @@ const Header = () => {
   const earthCycleTime =
     data && now !== null
       ? formatDuration(
-          getMissionTime(data.cetus.activation, data.cetus.expiry, now).time,
+          getMissionTime(
+            String(data.cetus.activation),
+            String(data.cetus.expiry),
+            now,
+          ).time,
         )
       : null;
 

@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  CetusCycle,
-  ClanRewards,
-  DuviriCycle,
-  Fissure,
-  HöllvaniaCalendar,
-  TeshinReward,
-} from "../types";
+import { CetusCycle } from "warframe-worldstate-parser";
+import { HöllvaniaCalendar } from "../lib/warframe/parsers/calendar";
+import { ClanRewards } from "../lib/warframe/parsers/clan";
+import { DuviriCycle } from "../lib/warframe/parsers/duviri";
+import { Fissure } from "../lib/warframe/parsers/fissures";
+import { TeshinReward } from "../lib/warframe/parsers/teshin";
 
 type ApiResponse = {
   message: string;
@@ -18,19 +16,18 @@ type ApiResponse = {
   cetus: CetusCycle;
 };
 
-export const useData = () => {
+export const useFetchData = () => {
   return useQuery({
     queryKey: ["data"],
     queryFn: async (): Promise<ApiResponse> => {
       const res = await fetch("/api/data");
       if (!res.ok) throw new Error("Failed to fetch data");
-      const json = await res.json();
-      return json;
+      return res.json();
     },
-    staleTime: 15_000,
-    refetchInterval: 30_000,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchOnReconnect: true,
     retry: false,
   });

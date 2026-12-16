@@ -1,30 +1,19 @@
 "use client";
 
+import { RelicTier } from "@/app/lib/warframe/parsers/fissures";
+import { useData } from "@/app/provider/data-provider";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import {
-  AlertCircle,
-  Flame,
-  Loader2,
-  MapPin,
-  RefreshCw,
-  Sparkles,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useData } from "../../hook/useData";
-import { formatDuration, getMissionTime } from "../../util/common";
-import { RelicTier } from "@/app/types";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
+import { Flame, MapPin, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { formatDuration, getMissionTime } from "../../util/common";
 
 type ExtendedRelicTier = RelicTier | "all";
 
@@ -41,7 +30,7 @@ const filters: Array<{
 ];
 
 const Page = () => {
-  const { data, isLoading, isError, error, refetch } = useData();
+  const { data } = useData();
 
   const [now, setNow] = useState<number | null>(null);
   const [activeFilter, setActiveFilter] = useState<ExtendedRelicTier>("all");
@@ -68,67 +57,6 @@ const Page = () => {
   }, []);
 
   if (now === null) return null;
-
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
-        <Loader2 className="size-8 animate-spin text-muted-foreground" />
-        <div className="space-y-1 text-center">
-          <p className="text-sm font-medium">Loading Warframe data</p>
-          <p className="text-xs text-muted-foreground">
-            Fetching the latest world state...
-          </p>
-        </div>
-        <div className="grid w-full max-w-3xl grid-cols-1 gap-4 px-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i}>
-              <CardHeader className="space-y-3">
-                <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-5 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-16 w-full" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader className="items-center text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10">
-              <AlertCircle className="size-6 text-destructive" />
-            </div>
-            <CardTitle>Failed to load data</CardTitle>
-            <CardDescription>
-              Warframe World State data could not be retrieved.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="rounded-lg border bg-muted/30 p-3">
-              <p className="wrap-break-word text-xs text-muted-foreground">
-                {error instanceof Error
-                  ? error.message
-                  : "An unexpected error occurred."}
-              </p>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button className="w-full" onClick={() => refetch()}>
-              <RefreshCw className="mr-2 size-4" />
-              Try again
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <section className="space-y-4">
