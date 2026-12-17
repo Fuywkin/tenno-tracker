@@ -39,7 +39,8 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-50 flex min-h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-md">
       <div className="flex items-center gap-3">
-        <div className="hidden items-center gap-5 sm:flex">
+        {/* <div className="hidden items-center gap-5 sm:flex"> */}
+        <div className="flex items-center gap-5">
           <div className="flex flex-col gap-0.5">
             <span className="text-xs font-medium">Cetus Cycle</span>
 

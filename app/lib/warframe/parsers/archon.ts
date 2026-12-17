@@ -9,7 +9,7 @@ const ARCHON_REWARDS: Record<string, string> = {
 export type ArchonHunt = {
   boss: string;
   activation: Date | undefined;
-  expired: boolean;
+  expiry: Date | undefined;
   rewardPool: string;
   missions: {
     mission: string;
@@ -21,7 +21,7 @@ export function parseArchon(archonHunt: Sortie): ArchonHunt {
   return {
     boss: archonHunt.boss,
     activation: archonHunt.activation,
-    expired: archonHunt.expired,
+    expiry: archonHunt.expiry,
     rewardPool: ARCHON_REWARDS[archonHunt.boss] ?? "Reward Not Found",
     missions: archonHunt.missions.map((mission) => ({
       mission: mission.type || mission.typeKey,

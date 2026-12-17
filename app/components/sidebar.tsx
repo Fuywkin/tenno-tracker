@@ -10,7 +10,13 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { Gift, Orbit, PanelsTopLeft } from "lucide-react";
+import {
+  CalendarDays,
+  Orbit,
+  PanelsTopLeft,
+  Skull,
+  Swords,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -32,12 +38,17 @@ const data = {
         {
           title: "Höllvania Calendar",
           url: "/calendar",
-          icon: Gift,
+          icon: CalendarDays,
         },
         {
-          title: "Duviri Choices",
+          title: "Deep Archimedea",
+          url: "/archimedeas",
+          icon: Skull,
+        },
+        {
+          title: "Duviri Circuit",
           url: "/duviri",
-          icon: Gift,
+          icon: Swords,
         },
       ],
     },
